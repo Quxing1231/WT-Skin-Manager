@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>改图</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/edit.css">
+<script src="/diary.js"></script>
+</head>
+<body>
+
+<div id="editor" data-view="both">
+  <header>
+    <button id="back" title="已经自动保存，随时能回来接着改">‹ 涂装管家</button>
+    <strong id="title"></strong><span id="saved" class="dim" role="status"></span>
+    <span class="grow"></span>
+    <div class="seg" id="views" role="group" aria-label="看哪边"><button data-v="both" aria-pressed="true">车和贴图</button><button data-v="car" aria-pressed="false">只看车</button><button data-v="flat" aria-pressed="false">只看贴图</button></div>
+    <button id="undo" title="Ctrl+Z">撤销</button>
+    <button id="redo" title="Ctrl+Y">重做</button>
+    <button id="compare" title="按住时只看原来的">按住看原来的</button>
+    <button id="export" class="main" disabled>存成涂装</button>
+  </header>
+
+  <aside id="left">
+    <div id="tabs" class="seg" role="tablist" aria-label="找位置的方式">
+      <button role="tab" data-tab="tabParts" aria-selected="true">部位</button>
+      <button role="tab" data-tab="tabTexs" aria-selected="false">贴图</button>
+    </div>
+    <section id="tabParts" role="tabpanel">
+      <p id="noParts" class="dim">在车上点一下要改的地方，就会选中那一整块。常用的点右边的“记住这个部位”，以后从这里直接选。</p>
+      <div id="parts"></div>
+    </section>
+    <section id="tabTexs" role="tabpanel" hidden><div id="texs"></div></section>
+  </aside>
+
+  <main id="stage">
+    <div id="carPane"><iframe id="car" title="装着涂装的车"></iframe><div id="carMsg">正在读这辆车的外形…第一次要多等一会儿</div></div>
+    <div id="split" role="separator" aria-orientation="vertical" title="左右拖动，改两边的宽窄"></div>
+    <div id="flat">
+      <canvas id="cv" tabindex="0" aria-label="贴图画布"></canvas>
+      <div id="tools">
+        <button id="tBox" aria-pressed="false" title="自己在贴图上框一块">框选区域</button>
+        <button id="tTurn">转动画面</button>
+        <button id="tSee" aria-pressed="false" title="把放上去的图变透明，看底下原来的图案和边框">透出底图</button>
+        <button id="tFit">看全图</button>
+      </div>
+      <div id="busy" hidden></div>
+      <div id="status"></div>
+      <div id="drop" hidden>松手放进来</div>
+    </div>
+  </main>
+
+  <aside id="right">
+    <section id="regionBox"></section>
+    <section><h3>放上去的东西</h3><div id="layers"></div></section>
+    <section id="props"></section>
+    <section id="whole"></section>
+  </aside>
+</div>
+
+<input id="file" type="file" accept="image/png,image/jpeg,image/webp,image/bmp,image/gif" multiple hidden>
+
+<dialog id="dlgExport" aria-labelledby="exT">
+  <form method="dialog">
+    <h2 id="exT">存成涂装</h2>
+    <div id="exAgain" class="stack">
+      <label class="check"><input type="radio" name="ex" id="exSame">换掉上次存的「<b id="exOld"></b>」，旧的进回收站</label>
+      <label class="check"><input type="radio" name="ex" id="exOther" checked>另存一版</label>
+    </div>
+    <label id="exNew">名字（游戏里显示的就是它）<input id="exName" maxlength="80" autocomplete="off"></label>
+    <label class="check"><input type="checkbox" id="exGame" checked>直接放进游戏</label>
+    <label class="check" id="exSwapL"><input type="checkbox" id="exSwap" checked>装着的旧版收起来（不删，随时能放回去）</label>
+    <p class="dim">存在 <span id="exTo"></span>。拿来当底子的那套不动，没画到的地方和它一模一样。</p>
+    <p id="exMsg" class="msg" role="status"></p>
+    <div class="row"><span class="grow"></span><button id="exCancel" type="button">取消</button><button id="exGo" type="button" class="main">存</button></div>
+  </form>
+</dialog>
+
+<dialog id="dlgCut" aria-labelledby="cutT">
+  <div id="cutStage"><canvas id="cutCv" tabindex="0" aria-label="抠边画布"></canvas><div id="cutInfo" role="status"></div></div>
+  <div id="cutSide">
+    <h2 id="cutT">抠边</h2>
+    <p class="dim">变淡的部分会去掉。原图不会被改动，以后还能回来调。</p>
+    <fieldset id="cutBack"><legend>照片底下垫什么</legend>
+      <div class="seg"><label id="cutCar"><input type="radio" name="back" value="car" checked><span>车上</span></label><label><input type="radio" name="back" value=""><span>格子</span></label><label><input type="radio" name="back" value="#000"><span>黑</span></label><label><input type="radio" name="back" value="#fff"><span>白</span></label></div>
+    </fieldset>
+    <div id="cutUnder"></div>
+    <p id="cutFlip" class="dim" hidden>这张在车上是左右翻过的，所以底下垫的车也是反的。</p>
+    <label class="check"><input type="checkbox" id="cutAuto">自动去掉四周的底色</label>
+    <label class="check"><input type="checkbox" id="cutShade">连影子一起去掉（实拍照片用）</label>
+    <div id="cutTol"></div>
+    <h3>不准的地方自己修</h3>
+    <div id="cutTools" class="btns">
+      <button type="button" data-tool="pick">点选去掉</button><button type="button" data-tool="keep">圈出要留的</button>
+      <button type="button" data-tool="erase">画笔擦掉</button><button type="button" data-tool="heal">画笔补回</button>
+    </div>
+    <p id="cutHint" class="dim"></p>
+    <div id="cutBrush"></div>
+    <h3>边缘</h3>
+    <div id="cutEdge"></div>
+    <div class="row"><button type="button" id="cutUndo" title="Ctrl+Z">撤销</button><button type="button" id="cutRedo" title="Ctrl+Y">重做</button><button type="button" id="cutReset">重新来</button></div>
+    <span class="grow"></span>
+    <div class="row" id="cutEnd"><span class="grow"></span><button type="button" id="cutNo">取消</button><button type="button" id="cutOk" class="main">就用这个</button></div>
+  </div>
+</dialog>
+
+<dialog id="dlgAsk"><form method="dialog"><h2 id="askT"></h2><p id="askP"></p><input id="askI" hidden><div id="askL" hidden></div><div class="row"><span class="grow"></span><button value="" id="askNo">取消</button><button value="ok" class="main" id="askOk">好</button></div></form></dialog>
+
+<div id="toast" role="status" hidden></div>
+<script src="/edit.js"></script>
+</body>
+</html>
