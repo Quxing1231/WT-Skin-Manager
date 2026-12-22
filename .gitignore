@@ -1,0 +1,49 @@
+# 诊断文件会包含本机信息。保留 diary.py、diary.js、测试和版本.txt。
+日志.txt
+日志_旧.txt
+日志_硬崩_*.tmp
+*.tmp
+*.log
+*.dmp
+
+# 工具在本机生成的资料
+/窗口资料/
+/我的工程/
+/存的图/
+/小图缓存/
+/贴图记录/
+/预览/外形缓存/
+/记录.json
+/我的部位.json
+/校验值缓存.json
+/UserSkins/
+/涂装管家_收起来的/
+
+# 本地工程与游戏素材
+*.psd
+*.dds
+*.tga
+*.blk
+*.vromfs.bin
+*.grp
+*.dxp.bin
+
+# 便携包运行库、开发环境和打包产物
+/runtime/
+/预览/lib/
+/预览/bin/源码/target/
+/dist/
+/build/
+*.zip
+*.7z
+*.rar
+*.bak
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+.env
+.env.*
+.DS_Store
+Thumbs.db
+desktop.ini
