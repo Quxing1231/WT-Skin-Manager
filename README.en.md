@@ -18,11 +18,14 @@ This is an unofficial, player-made tool, developed with help from Claude. It is 
 
 ## Download and start
 
+> **Get the app from [Releases](https://github.com/Quxing1231/WT-Skin-Manager/releases) and pick the file ending in `-win-x64.zip`.** Do not use the green **Code → Download ZIP** button. That is the source code (the folder name ends in `-main`) and it will not start without Python installed.
+
 1. Open **Releases** in this repository, expand **Assets** and download the file ending in `-win-x64.zip`. `Source code` is only the source. If there is no Windows file yet, please wait for the test build.
 2. Back up the `UserSkins` folder in your game directory first.
-3. Extract the whole ZIP into a new folder. Do not delete the `程序` folder inside it.
-4. Double-click `涂装管家.cmd`. Python is included, so there is nothing else to install.
-5. Keep the black console window open while you use the app, and close it when you are done.
+3. Before extracting, right-click the ZIP and choose **Properties**. If there is an **Unblock** box at the bottom, tick it and click **OK**. This usually avoids the "publisher could not be verified" warning. Only do this for files from this repository's Releases page.
+4. Extract the whole ZIP into a new folder. Do not delete the `程序` folder inside it.
+5. Double-click `涂装管家.cmd`. Python is included, so there is nothing else to install.
+6. Keep the black console window open while you use the app, and close it when you are done.
 
 Windows may show a "Windows protected your PC" message. Check that you downloaded the file from this repository's Releases page, then choose **More info → Run anyway**. Do not run copies from other sources.
 
