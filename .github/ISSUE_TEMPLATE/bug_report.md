@@ -4,7 +4,8 @@ about: 启动、安装、预览、改图或保存时出现异常
 title: "[问题] "
 ---
 
-<!-- 公开内容请先检查个人信息。不要附上完整日志或崩溃临时文件。 -->
+<!-- 公开内容请先检查个人信息。不要附上完整日志或崩溃临时文件。
+English is welcome: tell us what happened, the steps, your app and game versions, and the vehicle. Please do not attach full logs. -->
 
 ### 遇到了什么问题
 
